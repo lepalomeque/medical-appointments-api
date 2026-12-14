@@ -100,6 +100,24 @@ describe('Citas', () => {
     expect(res.status).toBe(422);
   });
 
+  it('filtra la agenda por un rango con zona horaria', async () => {
+    const day = futureDate(3, 0).slice(0, 10);
+    const next = futureDate(4, 0).slice(0, 10);
+    // Día local de Ecuador (UTC-5): las citas de las 14:00Z son las 09:00 locales
+    const fullDay = await request(ctx.app)
+      .get(`/api/appointments?from=${day}T00:00:00-05:00&to=${next}T00:00:00-05:00`)
+      .set(auth());
+    expect(fullDay.body).toHaveLength(2);
+
+    const afternoon = await request(ctx.app)
+      .get(`/api/appointments?from=${encodeURIComponent(`${day}T10:00:00-05:00`)}`)
+      .set(auth());
+    expect(afternoon.body).toHaveLength(0);
+
+    const invalid = await request(ctx.app).get('/api/appointments?from=ayer').set(auth());
+    expect(invalid.status).toBe(400);
+  });
+
   it('filtra la agenda por día y permite cancelar una cita', async () => {
     const day = futureDate(3, 0).slice(0, 10);
     const list = await request(ctx.app).get(`/api/appointments?date=${day}`).set(auth());

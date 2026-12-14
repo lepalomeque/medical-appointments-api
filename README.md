@@ -85,7 +85,7 @@ npm test
 | PUT | `/api/patients/:id` | admin, receptionist | Actualiza un paciente |
 | GET | `/api/doctors` | todos | Lista los médicos activos |
 | POST | `/api/doctors` | admin | Registra un médico |
-| GET | `/api/appointments?date=&doctorId=&patientId=&status=` | todos | Agenda (un médico solo ve la suya) |
+| GET | `/api/appointments?date=&from=&to=&doctorId=&patientId=&status=` | todos | Agenda (un médico solo ve la suya). `date` es un día UTC; `from`/`to` aceptan ISO 8601 con zona horaria |
 | POST | `/api/appointments` | admin, receptionist | Agenda una cita |
 | PATCH | `/api/appointments/:id/status` | todos | Marca una cita como `completed` o `cancelled` |
 

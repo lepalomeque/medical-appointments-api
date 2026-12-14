@@ -43,6 +43,9 @@ export function appointmentsRouter(db: Db): Router {
       add('a.starts_at >= ?', dayStart);
       add('a.starts_at < ?', new Date(dayStart.getTime() + 86_400_000));
     }
+    // Rango con zona horaria, p. ej. el día local del cliente: from=...T00:00:00-05:00
+    if (req.query.from) add('a.starts_at >= ?', new Date(z.string().datetime({ offset: true }).parse(req.query.from)));
+    if (req.query.to) add('a.starts_at < ?', new Date(z.string().datetime({ offset: true }).parse(req.query.to)));
 
     const sql = `SELECT ${columns} ${from} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY a.starts_at`;
     const { rows } = await db.query(sql, params);
