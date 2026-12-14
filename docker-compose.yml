@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: clinic
+      POSTGRES_PASSWORD: clinic
+      POSTGRES_DB: clinic
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinic"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://clinic:clinic@db:5432/clinic
+      JWT_SECRET: cambia-este-secreto
+      ADMIN_EMAIL: admin@clinica.test
+      ADMIN_PASSWORD: Admin1234
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
